@@ -12,9 +12,36 @@ export type QuestionsRequest ={
   jobPosting?: string;
   interviewType: InterviewType;
   count: number;
-}
+};
 
 
 export type QuestionsResponse ={
   questions: Question[];
-}
+};
+
+export type FeedbackMode = "feedback" | "followup";
+
+export type FeedbackRequest = {
+  mode: FeedbackMode;
+  role: string;
+  question: string;
+  answer: string;
+};
+
+export type Feedback = {
+  score: number; // 1–10
+  summary: string;
+  strengths: string[];
+  improvements: string[];
+  star: {
+    situation: boolean;
+    task: boolean;
+    action: boolean;
+    result: boolean;
+  };
+  improvedAnswer: string;
+};
+
+export type FollowUp = {
+  followUp: string;
+};
