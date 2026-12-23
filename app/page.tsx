@@ -6,6 +6,7 @@ import PracticeSession from "@/components/PracticeSession";
 import History from "@/components/History";
 import Settings from "@/components/Settings";
 import type { Question } from "@/lib/types";
+import Hero from "@/components/Hero";
 
 type Tab = "practice" | "history" | "settings";
 
@@ -41,15 +42,18 @@ export default function Home() {
         </nav>
       </header>
 
-      {/* Hidden (not removed) so session survives switching tabs */}
+           {/* Hidden (not removed) so session survives switching tabs */}
       <div className={tab === "practice" ? "" : "hidden"}>
         {questions.length === 0 ? (
-          <SetupForm
-            onStart={(qs, r) => {
-              setQuestions(qs);
-              setRole(r);
-            }}
-          />
+          <>
+            <Hero />
+            <SetupForm
+              onStart={(qs, r) => {
+                setQuestions(qs);
+                setRole(r);
+              }}
+            />
+          </>
         ) : (
           <PracticeSession
             questions={questions}
