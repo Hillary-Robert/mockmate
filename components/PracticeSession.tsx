@@ -5,6 +5,7 @@ import { getFeedback, getFollowUp } from "@/lib/api";
 import { saveAnswer } from "@/lib/storage";
 import type { Feedback, Question } from "@/lib/types";
 import FeedbackCard from "./FeedbackCard";
+import LoadingMessage from "./LoadingMessage";
 
 type Props = {
   questions: Question[];
@@ -110,6 +111,17 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
         className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50"
       />
 
+      {loading === "feedback" && (
+        <LoadingMessage
+          messages={[
+            "Reading your answer...",
+            "Checking the STAR structure...",
+            "Finding your strengths...",
+            "Writing a stronger version...",
+          ]}
+        />
+      )}
+
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {!feedback ? (
@@ -146,6 +158,11 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
               {isLast ? "Finish" : "Next question"}
             </button>
           </div>
+          {loading === "followup" && (
+            <LoadingMessage
+              messages={["Thinking of a follow-up...", "Digging a bit deeper..."]}
+            />
+          )}
         </>
       )}
     </div>

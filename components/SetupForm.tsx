@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { generateQuestions } from "@/lib/api";
 import type { InterviewType, Question } from "@/lib/types";
+import LoadingMessage from "./LoadingMessage";
 
 type Props = {
   onStart: (questions: Question[], role: string) => void;
@@ -24,7 +25,12 @@ export default function SetupForm({ onStart }: Props) {
     setError("");
     setLoading(true);
     try {
-      const { questions } = await generateQuestions({ role, jobPosting, interviewType, count });
+      const { questions } = await generateQuestions({
+        role,
+        jobPosting,
+        interviewType,
+        count,
+      });
       onStart(questions, role);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -34,11 +40,16 @@ export default function SetupForm({ onStart }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-slate-200 p-6">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-5 rounded-2xl border border-slate-200 p-6"
+    >
       <h2 className="text-xl font-semibold">Set up your practice</h2>
 
       <div>
-        <label htmlFor="role" className="mb-1 block text-sm font-medium">Role</label>
+        <label htmlFor="role" className="mb-1 block text-sm font-medium">
+          Role
+        </label>
         <input
           id="role"
           value={role}
@@ -51,7 +62,10 @@ export default function SetupForm({ onStart }: Props) {
 
       <div>
         <label htmlFor="jobPosting" className="mb-1 block text-sm font-medium">
-          Job posting <span className="font-normal text-slate-500">(optional, gives better questions)</span>
+          Job posting{" "}
+          <span className="font-normal text-slate-500">
+            (optional, gives better questions)
+          </span>
         </label>
         <textarea
           id="jobPosting"
@@ -65,7 +79,9 @@ export default function SetupForm({ onStart }: Props) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="type" className="mb-1 block text-sm font-medium">Interview type</label>
+          <label htmlFor="type" className="mb-1 block text-sm font-medium">
+            Interview type
+          </label>
           <select
             id="type"
             value={interviewType}
@@ -79,7 +95,9 @@ export default function SetupForm({ onStart }: Props) {
           </select>
         </div>
         <div>
-          <label htmlFor="count" className="mb-1 block text-sm font-medium">Questions</label>
+          <label htmlFor="count" className="mb-1 block text-sm font-medium">
+            Questions
+          </label>
           <select
             id="count"
             value={count}
@@ -87,7 +105,9 @@ export default function SetupForm({ onStart }: Props) {
             className={inputClass}
           >
             {[3, 5, 8].map((n) => (
-              <option key={n} value={n}>{n}</option>
+              <option key={n} value={n}>
+                {n}
+              </option>
             ))}
           </select>
         </div>
@@ -100,6 +120,18 @@ export default function SetupForm({ onStart }: Props) {
       >
         {loading ? "Generating questions..." : "Generate questions"}
       </button>
+
+      {loading && (
+        <LoadingMessage
+          messages={[
+            "Reading the role...",
+            "Analysing the job posting...",
+            "Thinking like a hiring manager...",
+            "Writing your questions...",
+            "Almost there...",
+          ]}
+        />
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
     </form>
