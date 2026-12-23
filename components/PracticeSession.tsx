@@ -1,0 +1,153 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getFeedback, getFollowUp } from "@/lib/api";
+import { saveAnswer } from "@/lib/storage";
+import type { Feedback, Question } from "@/lib/types";
+import FeedbackCard from "./FeedbackCard";
+
+type Props = {
+  questions: Question[];
+  role: string;
+  onFinish: () => void;
+};
+
+function formatTime(s: number) {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export default function PracticeSession({ questions, role, onFinish }: Props) {
+  const [index, setIndex] = useState(0);
+  const [followUp, setFollowUp] = useState<Question | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [loading, setLoading] = useState<"feedback" | "followup" | null>(null);
+  const [error, setError] = useState("");
+  const [seconds, setSeconds] = useState(0);
+
+  // The question on screen: a follow-up if there is one, otherwise the main question
+  const current = followUp ?? questions[index];
+  const isLast = index === questions.length - 1;
+
+  // Timer runs until feedback is shown
+  useEffect(() => {
+    if (feedback) return;
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [feedback]);
+
+  function resetForQuestion() {
+    setAnswer("");
+    setFeedback(null);
+    setError("");
+    setSeconds(0);
+  }
+
+  async function handleFeedback() {
+    setError("");
+    setLoading("feedback");
+    try {
+      const result = await getFeedback({ role, question: current.text, answer });
+      setFeedback(result);
+      saveAnswer({
+        id: current.id,
+        date: new Date().toISOString(),
+        role,
+        question: current.text,
+        category: current.category,
+        answer,
+        feedback: result,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  async function handleFollowUp() {
+    setError("");
+    setLoading("followup");
+    try {
+      const { followUp: text } = await getFollowUp({ role, question: current.text, answer });
+      setFollowUp({ id: crypto.randomUUID(), text, category: "Follow-up", tip: "" });
+      resetForQuestion();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  function handleNext() {
+    if (isLast) return onFinish();
+    setIndex((i) => i + 1);
+    setFollowUp(null);
+    resetForQuestion();
+  }
+
+  return (
+    <div className="space-y-5 rounded-2xl border border-slate-200 p-6">
+      <div className="flex justify-between text-sm text-slate-500">
+        <span>Question {index + 1} of {questions.length}</span>
+        <span className="tabular-nums">⏱ {formatTime(seconds)}</span>
+      </div>
+
+      <div>
+        <span className="mb-2 inline-block rounded-full bg-brand/10 px-3 py-0.5 text-xs font-semibold text-brand">
+          {current.category}
+        </span>
+        <h2 className="text-xl font-semibold">{current.text}</h2>
+        {current.tip && <p className="mt-2 text-sm text-slate-500">💡 {current.tip}</p>}
+      </div>
+
+      <textarea
+        value={answer}
+        onChange={(e) => setAnswer(e.target.value)}
+        rows={8}
+        disabled={!!feedback}
+        placeholder="Type your answer as you'd say it in the interview..."
+        className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50"
+      />
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {!feedback ? (
+        <div className="flex gap-2">
+          <button
+            onClick={handleFeedback}
+            disabled={!answer.trim() || loading !== null}
+            className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+          >
+            {loading === "feedback" ? "Thinking..." : "Get feedback"}
+          </button>
+          <button
+            onClick={handleNext}
+            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand"
+          >
+            Skip
+          </button>
+        </div>
+      ) : (
+        <>
+          <FeedbackCard feedback={feedback} />
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={handleFollowUp}
+              disabled={loading !== null}
+              className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand disabled:opacity-50"
+            >
+              {loading === "followup" ? "Thinking..." : "Ask me a follow-up"}
+            </button>
+            <button
+              onClick={handleNext}
+              className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover"
+            >
+              {isLast ? "Finish" : "Next question"}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

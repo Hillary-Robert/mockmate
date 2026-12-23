@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import SetupForm from "@/components/SetupForm";
+import PracticeSession from "@/components/PracticeSession";
 import type { Question } from "@/lib/types";
 
 export default function Home() {
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [role, setRole] = useState("");
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
@@ -13,16 +15,20 @@ export default function Home() {
         Mock<span className="text-brand">Mate</span>
       </h1>
 
-      <SetupForm onStart={(qs) => setQuestions(qs)} />
-
-      <ol className="mt-8 list-decimal space-y-3 pl-5">
-        {questions.map((q) => (
-          <li key={q.id}>
-            <span className="text-xs font-semibold text-brand">{q.category}</span>
-            <p>{q.text}</p>
-          </li>
-        ))}
-      </ol>
+      {questions.length === 0 ? (
+        <SetupForm
+          onStart={(qs, r) => {
+            setQuestions(qs);
+            setRole(r);
+          }}
+        />
+      ) : (
+        <PracticeSession
+          questions={questions}
+          role={role}
+          onFinish={() => setQuestions([])}
+        />
+      )}
     </main>
   );
 }
