@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Hero from "@/components/Hero";
 import SetupForm from "@/components/SetupForm";
 import PracticeSession from "@/components/PracticeSession";
+import SessionSummary from "@/components/SessionSummary";
 import History from "@/components/History";
 import Settings from "@/components/Settings";
-import type { Question } from "@/lib/types";
-import Hero from "@/components/Hero";
+import type { Question, SessionResult } from "@/lib/types";
 
 type Tab = "practice" | "history" | "settings";
 
@@ -20,6 +21,18 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("practice");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [role, setRole] = useState("");
+  const [results, setResults] = useState<SessionResult[] | null>(null);
+
+  function startSession(qs: Question[], r: string) {
+    setQuestions(qs);
+    setRole(r);
+    setResults(null);
+  }
+
+  function resetSession() {
+    setQuestions([]);
+    setResults(null);
+  }
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
@@ -42,27 +55,26 @@ export default function Home() {
         </nav>
       </header>
 
-           {/* Hidden (not removed) so session survives switching tabs */}
+      {/* Hidden (not removed) so the session survives switching tabs */}
       <div className={tab === "practice" ? "" : "hidden"}>
-        {questions.length === 0 ? (
-          <>
-            <Hero />
-            <SetupForm
-              onStart={(qs, r) => {
-                setQuestions(qs);
-                setRole(r);
-              }}
-            />
-          </>
-        ) : (
-          <PracticeSession
+        {results ? (
+          <SessionSummary
             questions={questions}
-            role={role}
-            onFinish={() => {
-              setQuestions([]);
+            results={results}
+            onPractiseAgain={(qs) => startSession(qs, role)}
+            onNewSession={resetSession}
+            onViewHistory={() => {
+              resetSession();
               setTab("history");
             }}
           />
+        ) : questions.length === 0 ? (
+          <>
+            <Hero />
+            <SetupForm onStart={startSession} />
+          </>
+        ) : (
+          <PracticeSession questions={questions} role={role} onFinish={setResults} />
         )}
       </div>
 

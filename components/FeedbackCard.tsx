@@ -1,6 +1,6 @@
 import type { Feedback } from "@/lib/types";
 
-function scoreColor(score: number) {
+export function scoreColor(score: number) {
   if (score >= 8) return "text-green-600";
   if (score >= 5) return "text-amber-600";
   return "text-red-600";

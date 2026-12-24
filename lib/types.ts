@@ -45,3 +45,8 @@ export type Feedback = {
 export type FollowUp = {
   followUp: string;
 };
+
+export type SessionResult = {
+  question: Question;
+  feedback: Feedback;
+};

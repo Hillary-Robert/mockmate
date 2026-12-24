@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { getFeedback, getFollowUp } from "@/lib/api";
 import { saveAnswer } from "@/lib/storage";
-import type { Feedback, Question } from "@/lib/types";
+import type { Feedback, Question, SessionResult } from "@/lib/types";
 import FeedbackCard from "./FeedbackCard";
 import LoadingMessage from "./LoadingMessage";
 
 type Props = {
   questions: Question[];
   role: string;
-  onFinish: () => void;
+  onFinish: (results: SessionResult[]) => void;
 };
 
 function formatTime(s: number) {
@@ -25,6 +25,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   const [loading, setLoading] = useState<"feedback" | "followup" | null>(null);
   const [error, setError] = useState("");
   const [seconds, setSeconds] = useState(0);
+  const [results, setResults] = useState<SessionResult[]>([]);
 
   // The question on screen: a follow-up if there is one, otherwise the main question
   const current = followUp ?? questions[index];
@@ -50,6 +51,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
     try {
       const result = await getFeedback({ role, question: current.text, answer });
       setFeedback(result);
+      setResults((r) => [...r, { question: current, feedback: result }]);
       saveAnswer({
         id: current.id,
         date: new Date().toISOString(),
@@ -81,7 +83,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   }
 
   function handleNext() {
-    if (isLast) return onFinish();
+    if (isLast) return onFinish(results);
     setIndex((i) => i + 1);
     setFollowUp(null);
     resetForQuestion();
@@ -137,7 +139,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
             onClick={handleNext}
             className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand"
           >
-            Skip
+            {isLast ? "Skip & finish" : "Skip"}
           </button>
         </div>
       ) : (
