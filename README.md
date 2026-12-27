@@ -2,7 +2,7 @@
 
 **Free AI interview practice.** MockMate asks realistic questions for the job you want, then gives honest, structured feedback on every answer.
 
-🔗 **Live demo:** _coming soon_
+🔗 **Live demo:** [trymockmate.vercel.app](https://trymockmate.vercel.app)
 
 ![MockMate screenshot](docs/screenshot.png)
 
