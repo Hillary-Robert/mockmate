@@ -30,6 +30,8 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   // The question on screen: a follow-up if there is one, otherwise the main question
   const current = followUp ?? questions[index];
   const isLast = index === questions.length - 1;
+  // Counts the current question as done once feedback is shown
+  const progress = ((index + (feedback ? 1 : 0)) / questions.length) * 100;
 
   // Timer runs until feedback is shown
   useEffect(() => {
@@ -91,9 +93,20 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
 
   return (
     <div className="space-y-5 rounded-2xl border border-slate-200 p-6">
-      <div className="flex justify-between text-sm text-slate-500">
-        <span>Question {index + 1} of {questions.length}</span>
-        <span className="tabular-nums">⏱ {formatTime(seconds)}</span>
+      <div className="space-y-2">
+        <div className="flex justify-between text-sm text-slate-500">
+          <span>
+            Question {index + 1} of {questions.length}
+            {followUp && <span className="text-brand"> · follow-up</span>}
+          </span>
+          <span className="tabular-nums">⏱ {formatTime(seconds)}</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-brand transition-all duration-500 ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
 
       <div>
