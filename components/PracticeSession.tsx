@@ -126,7 +126,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-slate-200 p-6">
+    <div className="space-y-5 rounded-2xl border border-slate-200 p-5 sm:p-6">
       <div className="space-y-2">
         <div className="flex justify-between text-sm text-slate-500">
           <span>
@@ -145,7 +145,8 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
         </div>
       </div>
 
-      <div>
+      {/* key makes the fade-in replay for every new question */}
+      <div key={current.id} className="motion-safe:animate-fade-in">
         <span className="mb-2 inline-block rounded-full bg-brand/10 px-3 py-0.5 text-xs font-semibold text-brand">
           {current.category}
         </span>
@@ -175,7 +176,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
               type="button"
               onClick={speech.listening ? speech.stop : speech.start}
               aria-label={speech.listening ? "Stop recording" : "Start recording"}
-              className={`absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-lg ${
+              className={`absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-lg transition-colors ${
                 speech.listening
                   ? "animate-pulse bg-red-500 text-white"
                   : "bg-slate-100 hover:bg-brand/10"
@@ -226,13 +227,13 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
           <button
             onClick={handleFeedback}
             disabled={!canSubmit}
-            className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+            className="flex-1 rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50 sm:flex-none"
           >
             {loading === "feedback" ? "Thinking..." : "Get feedback"}
           </button>
           <button
             onClick={handleNext}
-            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand"
+            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
           >
             {isLast ? "Skip & finish" : "Skip"}
           </button>
@@ -240,17 +241,17 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
       ) : (
         <>
           <FeedbackCard feedback={feedback} />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
               onClick={handleFollowUp}
               disabled={loading !== null}
-              className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand disabled:opacity-50"
+              className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand disabled:opacity-50"
             >
               {loading === "followup" ? "Thinking..." : "Ask me a follow-up"}
             </button>
             <button
               onClick={handleNext}
-              className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover"
+              className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover"
             >
               {isLast ? "Finish" : "Next question"}
             </button>

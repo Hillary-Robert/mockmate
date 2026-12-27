@@ -18,26 +18,26 @@ export default function History() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 p-6 text-center text-slate-500">
+      <div className="rounded-2xl border border-slate-200 p-6 text-center text-slate-500 motion-safe:animate-fade-in">
         No saved answers yet. Practise a question and get feedback to see it here.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 motion-safe:animate-fade-in">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">My answers ({items.length})</h2>
         <button
           onClick={handleClear}
-          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-red-600 hover:border-red-600"
+          className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-red-600 transition-colors hover:border-red-600"
         >
           {confirming ? "Tap again to confirm" : "Clear all"}
         </button>
       </div>
 
       {items.map((item) => (
-        <details key={item.id} className="group rounded-2xl border border-slate-200 p-5">
+        <details key={item.id} className="group rounded-2xl border border-slate-200 p-4 sm:p-5">
           <summary className="cursor-pointer list-none">
             <div className="mb-1 flex justify-between text-xs text-slate-500">
               <span>{item.role} · {item.category}</span>

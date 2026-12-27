@@ -6,7 +6,7 @@ const STEPS = [
 
 export default function Hero() {
   return (
-    <section className="mb-10 text-center">
+    <section className="mb-10 text-center motion-safe:animate-fade-in">
       <span className="mb-4 inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
         Free AI interview practice
       </span>

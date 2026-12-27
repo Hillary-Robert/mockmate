@@ -26,7 +26,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200 p-6">
+    <div className="space-y-4 rounded-2xl border border-slate-200 p-5 sm:p-6 motion-safe:animate-fade-in">
       <h2 className="text-xl font-semibold">Settings</h2>
 
       <p className="text-sm text-slate-600">
@@ -55,14 +55,14 @@ export default function Settings() {
       <div className="flex gap-2">
         <button
           onClick={handleSave}
-          className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover"
+          className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover"
         >
           Save
         </button>
         {hasKey && (
           <button
             onClick={handleRemove}
-            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand"
+            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
           >
             Remove key
           </button>

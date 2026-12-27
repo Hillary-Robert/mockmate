@@ -40,7 +40,7 @@ export default function SessionSummary({
   }
 
   return (
-    <div className="space-y-6 rounded-2xl border border-slate-200 p-6">
+    <div className="space-y-6 rounded-2xl border border-slate-200 p-5 sm:p-6 motion-safe:animate-fade-in">
       <div className="text-center">
         <p className="mb-1 text-sm font-semibold text-slate-500">Session complete 🎉</p>
         {average !== null ? (
@@ -96,24 +96,24 @@ export default function SessionSummary({
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {weakQuestions.length > 0 && (
           <button
             onClick={practiseWeak}
-            className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover"
+            className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             Practise {weakQuestions.length} weak one{weakQuestions.length === 1 ? "" : "s"} again
           </button>
         )}
         <button
           onClick={onNewSession}
-          className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand"
+          className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
         >
           New session
         </button>
         <button
           onClick={onViewHistory}
-          className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold hover:border-brand"
+          className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
         >
           View my answers
         </button>

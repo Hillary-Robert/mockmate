@@ -10,7 +10,7 @@ export default function FeedbackCard({ feedback }: { feedback: Feedback }) {
   const starParts = ["situation", "task", "action", "result"] as const;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+    <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 motion-safe:animate-fade-in">
       <div className="flex items-baseline gap-3">
         <span className={`text-4xl font-bold ${scoreColor(feedback.score)}`}>
           {feedback.score}/10

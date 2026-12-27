@@ -35,17 +35,17 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">
           Mock<span className="text-brand">Mate</span>
         </h1>
-        <nav className="flex gap-1 rounded-full border border-slate-200 p-1">
+        <nav className="flex w-full gap-1 rounded-full border border-slate-200 p-1 sm:w-auto">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              className={`flex-1 rounded-full px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
                 tab === t.id ? "bg-brand text-white" : "text-slate-600 hover:text-slate-900"
               }`}
             >
