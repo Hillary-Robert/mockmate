@@ -116,6 +116,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   }
 
   function handleNext() {
+    if (loading !== null) return;
     if (isLast) {
       speech.stop();
       return onFinish(results);
@@ -233,7 +234,8 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
           </button>
           <button
             onClick={handleNext}
-            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
+            disabled={loading !== null}
+            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand disabled:opacity-50"
           >
             {isLast ? "Skip & finish" : "Skip"}
           </button>
@@ -251,7 +253,8 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
             </button>
             <button
               onClick={handleNext}
-              className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover"
+              disabled={loading !== null}
+              className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
             >
               {isLast ? "Finish" : "Next question"}
             </button>
