@@ -13,8 +13,17 @@ type Props = {
   onFinish: (results: SessionResult[]) => void;
 };
 
+const TIME_HINT_SECONDS = 120;
+
 function formatTime(s: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function lengthHint(words: number) {
+  if (words === 0) return { text: "", color: "" };
+  if (words < 40) return { text: "A bit short, so add an example", color: "text-amber-600" };
+  if (words <= 300) return { text: "Good length", color: "text-green-600" };
+  return { text: "Quite long, so try to tighten it", color: "text-amber-600" };
 }
 
 export default function PracticeSession({ questions, role, onFinish }: Props) {
@@ -33,6 +42,11 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   // Counts the current question as done once feedback is shown
   const progress = ((index + (feedback ? 1 : 0)) / questions.length) * 100;
 
+  const wordCount = answer.trim() ? answer.trim().split(/\s+/).length : 0;
+  const hint = lengthHint(wordCount);
+  const overTime = seconds >= TIME_HINT_SECONDS && !feedback;
+  const canSubmit = answer.trim().length > 0 && loading === null && !feedback;
+
   // Timer runs until feedback is shown
   useEffect(() => {
     if (feedback) return;
@@ -48,6 +62,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   }
 
   async function handleFeedback() {
+    if (!canSubmit) return;
     setError("");
     setLoading("feedback");
     try {
@@ -67,6 +82,14 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setLoading(null);
+    }
+  }
+
+  // ⌘+Enter (Mac) or Ctrl+Enter (Windows) submits the answer
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      handleFeedback();
     }
   }
 
@@ -99,7 +122,9 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
             Question {index + 1} of {questions.length}
             {followUp && <span className="text-brand"> · follow-up</span>}
           </span>
-          <span className="tabular-nums">⏱ {formatTime(seconds)}</span>
+          <span className={`tabular-nums ${overTime ? "font-semibold text-amber-600" : ""}`}>
+            ⏱ {formatTime(seconds)}
+          </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-slate-100">
           <div
@@ -117,14 +142,29 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
         {current.tip && <p className="mt-2 text-sm text-slate-500">💡 {current.tip}</p>}
       </div>
 
-      <textarea
-        value={answer}
-        onChange={(e) => setAnswer(e.target.value)}
-        rows={8}
-        disabled={!!feedback}
-        placeholder="Type your answer as you'd say it in the interview..."
-        className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50"
-      />
+      <div className="space-y-1.5">
+        <textarea
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          onKeyDown={handleKeyDown}
+          rows={8}
+          disabled={!!feedback}
+          placeholder="Type your answer as you'd say it in the interview..."
+          className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50"
+        />
+        <div className="flex justify-between text-xs text-slate-500">
+          <span>
+            {wordCount} word{wordCount === 1 ? "" : "s"}
+            {hint.text && <span className={hint.color}> · {hint.text}</span>}
+          </span>
+          {!feedback && <span className="hidden sm:inline">⌘/Ctrl + Enter to submit</span>}
+        </div>
+        {overTime && (
+          <p className="text-xs text-amber-600">
+            ⏰ Over 2 minutes. Spoken interview answers work best at 1–2 minutes.
+          </p>
+        )}
+      </div>
 
       {loading === "feedback" && (
         <LoadingMessage
@@ -143,7 +183,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
         <div className="flex gap-2">
           <button
             onClick={handleFeedback}
-            disabled={!answer.trim() || loading !== null}
+            disabled={!canSubmit}
             className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {loading === "feedback" ? "Thinking..." : "Get feedback"}
