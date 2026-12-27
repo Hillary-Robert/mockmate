@@ -9,8 +9,12 @@ Return ONLY valid JSON in this exact shape:
 {"questions":[{"text":"...","category":"...","tip":"..."}]}
 - "text": the question exactly as an interviewer would ask it
 - "category": one short label, e.g. "Behavioural", "Technical", "Motivation"
-- "tip": one sentence on what a strong answer should show
-Make questions specific to the role and job posting. Avoid generic filler and duplicates.`;
+- "tip": one sentence written to the candidate ("you"), saying what a strong answer should show
+Rules:
+- Make questions specific to the role and, if provided, the job posting.
+- Never invent details about the company (size, industry, stage, products) that are not in the job posting.
+- Mix difficulty: include at least one question that is challenging for the role's level.
+- Avoid generic filler, duplicates and emojis.`;
 
 export async function POST(req: Request){
   let body: Partial<QuestionsRequest>;
