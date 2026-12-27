@@ -109,4 +109,4 @@ lib/
 
 ## Author
 
-Built by **Robert Hillary**. [GitHub](https://github.com/Hillary-Robert)
+Built by **Hillary Robert**. [GitHub](https://github.com/Hillary-Robert)
