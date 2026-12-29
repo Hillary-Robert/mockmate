@@ -35,51 +35,73 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">
-          Mock<span className="text-brand">Mate</span>
-        </h1>
-        <nav className="flex w-full gap-1 rounded-full border border-slate-200 p-1 sm:w-auto">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex-1 rounded-full px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
-                tab === t.id ? "bg-brand text-white" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+    <div className="mx-auto max-w-[1160px] px-5 sm:px-10">
+      <header className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pt-7 pb-0">
+        <button
+          onClick={() => {
+            resetSession();
+            setTab("practice");
+          }}
+          className="pb-5 font-serif text-[28px] font-semibold tracking-tight text-ink"
+        >
+          MockMate
+        </button>
+
+        <nav aria-label="Main" className="flex gap-7 text-[15px] font-medium">
+          {TABS.map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                aria-current={active ? "page" : undefined}
+                className={`-mb-px border-b-2 pb-5 ${
+                  active
+                    ? "border-ink text-ink"
+                    : "border-transparent text-graphite hover:text-ink"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </nav>
       </header>
 
-      {/* Hidden (not removed) so the session survives switching tabs */}
-      <div className={tab === "practice" ? "" : "hidden"}>
-        {results ? (
-          <SessionSummary
-            questions={questions}
-            results={results}
-            onPractiseAgain={(qs) => startSession(qs, role)}
-            onNewSession={resetSession}
-            onViewHistory={() => {
-              resetSession();
-              setTab("history");
-            }}
-          />
-        ) : questions.length === 0 ? (
-          <>
-            <Hero />
-            <SetupForm onStart={startSession} />
-          </>
-        ) : (
-          <PracticeSession questions={questions} role={role} onFinish={setResults} />
-        )}
-      </div>
+      <main className="pb-24">
+        {/* Hidden (not removed) so the session survives switching tabs */}
+        <div className={tab === "practice" ? "" : "hidden"}>
+          {results ? (
+            <SessionSummary
+              questions={questions}
+              results={results}
+              onPractiseAgain={(qs) => startSession(qs, role)}
+              onNewSession={resetSession}
+              onViewHistory={() => {
+                resetSession();
+                setTab("history");
+              }}
+            />
+          ) : questions.length === 0 ? (
+            <>
+              <Hero />
+              <SetupForm onStart={startSession} />
+            </>
+          ) : (
+            <PracticeSession questions={questions} role={role} onFinish={setResults} />
+          )}
+        </div>
 
-      {tab === "history" && <History />}
-      {tab === "settings" && <Settings />}
-    </main>
+        {tab === "history" && <History />}
+        {tab === "settings" && <Settings />}
+      </main>
+
+      <footer className="flex flex-wrap justify-between gap-3 border-t border-rule py-6 text-sm text-graphite">
+        <span>Built by Hillary Robert</span>
+        <a href="https://github.com/Hillary-Robert/mockmate" className="underline hover:text-ink">
+          Code on GitHub
+        </a>
+      </footer>
+    </div>
   );
 }
