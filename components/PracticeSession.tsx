@@ -22,9 +22,18 @@ function formatTime(s: number) {
 
 function lengthHint(words: number) {
   if (words === 0) return { text: "", color: "" };
-  if (words < 40) return { text: "A bit short, so add an example", color: "text-amber-600" };
-  if (words <= 300) return { text: "Good length", color: "text-green-600" };
-  return { text: "Quite long, so try to tighten it", color: "text-amber-600" };
+  if (words < 40) return { text: "A bit short, so add an example", color: "text-pen" };
+  if (words <= 300) return { text: "Good length", color: "text-ink" };
+  return { text: "Quite long, so try to tighten it", color: "text-pen" };
+}
+
+function MicIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </svg>
+  );
 }
 
 export default function PracticeSession({ questions, role, onFinish }: Props) {
@@ -45,8 +54,7 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   // The question on screen: a follow-up if there is one, otherwise the main question
   const current = followUp ?? questions[index];
   const isLast = index === questions.length - 1;
-  // Counts the current question as done once feedback is shown
-  const progress = ((index + (feedback ? 1 : 0)) / questions.length) * 100;
+  const doneCount = index + (feedback ? 1 : 0);
 
   const wordCount = answer.trim() ? answer.trim().split(/\s+/).length : 0;
   const hint = lengthHint(wordCount);
@@ -127,142 +135,148 @@ export default function PracticeSession({ questions, role, onFinish }: Props) {
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <div className="space-y-2">
-        <div className="flex justify-between text-sm text-slate-500">
-          <span>
+    <div className="pt-12">
+      {/* Progress and timer */}
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="text-[15px] font-semibold">
             Question {index + 1} of {questions.length}
-            {followUp && <span className="text-brand"> · follow-up</span>}
+            {followUp && <span className="font-normal text-graphite">, follow-up</span>}
           </span>
-          <span className={`tabular-nums ${overTime ? "font-semibold text-amber-600" : ""}`}>
-            ⏱ {formatTime(seconds)}
-          </span>
+          <div aria-hidden="true" className="flex gap-1.5">
+            {questions.map((q, i) => (
+              <span key={q.id} className={`h-1 w-7 ${i < doneCount ? "bg-ink" : "bg-rule"}`} />
+            ))}
+          </div>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-brand transition-all duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
-
-      {/* key makes the fade-in replay for every new question */}
-      <div key={current.id} className="motion-safe:animate-fade-in">
-        <span className="mb-2 inline-block rounded-full bg-brand/10 px-3 py-0.5 text-xs font-semibold text-brand">
-          {current.category}
+        <span className={`text-[15px] tabular-nums ${overTime ? "font-semibold text-pen" : "text-graphite"}`}>
+          {feedback ? `Answered in ${formatTime(seconds)}` : formatTime(seconds)}
         </span>
-        <h2 className="text-xl font-semibold">{current.text}</h2>
-        {current.tip && <p className="mt-2 text-sm text-slate-500">💡 {current.tip}</p>}
       </div>
 
-      <div className="space-y-1.5">
-        <div className="relative">
-          <textarea
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            onKeyDown={handleKeyDown}
-            rows={8}
-            disabled={!!feedback}
-            placeholder={
-              speech.supported
-                ? "Type your answer, or tap the mic and speak..."
-                : "Type your answer as you'd say it in the interview..."
-            }
-            className={`w-full rounded-lg border px-3 py-2 pr-14 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50 ${
-              speech.listening ? "border-red-400 ring-2 ring-red-100" : "border-slate-200"
-            }`}
-          />
-          {speech.supported && !feedback && (
-            <button
-              type="button"
-              onClick={speech.listening ? speech.stop : speech.start}
-              aria-label={speech.listening ? "Stop recording" : "Start recording"}
-              className={`absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full text-lg transition-colors ${
-                speech.listening
-                  ? "animate-pulse bg-red-500 text-white"
-                  : "bg-slate-100 hover:bg-brand/10"
-              }`}
-            >
-              {speech.listening ? "■" : "🎤"}
-            </button>
-          )}
-        </div>
-
-        {speech.listening && (
-          <p className="text-xs text-red-600">
-            ● Listening...{" "}
-            {speech.interim && <span className="italic text-slate-400">{speech.interim}</span>}
-          </p>
-        )}
-        {speech.error && <p className="text-xs text-red-600">{speech.error}</p>}
-
-        <div className="flex justify-between text-xs text-slate-500">
-          <span>
-            {wordCount} word{wordCount === 1 ? "" : "s"}
-            {hint.text && <span className={hint.color}> · {hint.text}</span>}
-          </span>
-          {!feedback && <span className="hidden sm:inline">⌘/Ctrl + Enter to submit</span>}
-        </div>
-        {overTime && (
-          <p className="text-xs text-amber-600">
-            ⏰ Over 2 minutes. Spoken interview answers work best at 1–2 minutes.
-          </p>
-        )}
-      </div>
-
-      {loading === "feedback" && (
-        <LoadingMessage
-          messages={[
-            "Reading your answer...",
-            "Checking the STAR structure...",
-            "Finding your strengths...",
-            "Writing a stronger version...",
-          ]}
-        />
+      {/* Question */}
+      <p className="mb-2 text-sm text-graphite">{current.category}</p>
+      <h1 className="mb-3 max-w-[26ch] font-serif text-[30px] leading-tight font-semibold tracking-tight sm:text-[38px]">
+        {current.text}
+      </h1>
+      {current.tip && !feedback && (
+        <p className="mb-8 max-w-[60ch] text-[15px] text-graphite">{current.tip}</p>
       )}
-
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {(!current.tip || feedback) && <div className="mb-8" />}
 
       {!feedback ? (
-        <div className="flex gap-2">
-          <button
-            onClick={handleFeedback}
-            disabled={!canSubmit}
-            className="flex-1 rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50 sm:flex-none"
-          >
-            {loading === "feedback" ? "Thinking..." : "Get feedback"}
-          </button>
-          <button
-            onClick={handleNext}
-            disabled={loading !== null}
-            className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand disabled:opacity-50"
-          >
-            {isLast ? "Skip & finish" : "Skip"}
-          </button>
-        </div>
-      ) : (
         <>
-          <FeedbackCard feedback={feedback} />
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {/* Answer sheet */}
+          <div className="relative border-t-[1.5px] border-b border-ink border-b-rule">
+            <textarea
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              onKeyDown={handleKeyDown}
+              rows={7}
+              aria-label="Your answer"
+              placeholder={
+                speech.supported
+                  ? "Type your answer, or use the microphone and speak"
+                  : "Type your answer as you'd say it in the interview"
+              }
+              className="ruled block w-full resize-y border-0 bg-transparent py-0 pr-16 font-serif text-[19px] text-ink placeholder:text-graphite/70 focus:outline-none"
+            />
+            {speech.supported && (
+              <button
+                type="button"
+                onClick={speech.listening ? speech.stop : speech.start}
+                aria-label={speech.listening ? "Stop recording" : "Answer by speaking"}
+                className={`absolute top-2 right-0 flex size-11 items-center justify-center rounded-full border ${
+                  speech.listening
+                    ? "border-pen bg-pen text-white"
+                    : "border-rule bg-white text-ink hover:border-ink"
+                }`}
+              >
+                <MicIcon />
+              </button>
+            )}
+          </div>
+
+          {/* Helpers under the sheet */}
+          <div className="mt-2.5 flex flex-wrap justify-between gap-2 text-sm text-graphite">
+            <span>
+              {speech.listening ? (
+                <span className="text-pen">
+                  Listening{speech.interim && <span className="italic text-graphite">: {speech.interim}</span>}
+                </span>
+              ) : (
+                <>
+                  {wordCount} word{wordCount === 1 ? "" : "s"}
+                  {hint.text && <span className={hint.color}>, {hint.text.toLowerCase()}</span>}
+                </>
+              )}
+            </span>
+            <span className="hidden sm:inline">⌘ or Ctrl + Enter to get feedback</span>
+          </div>
+          {overTime && (
+            <p className="mt-1 text-sm text-pen">
+              Over 2 minutes. Spoken answers work best at 1 to 2 minutes.
+            </p>
+          )}
+          {speech.error && <p className="mt-1 text-sm text-pen">{speech.error}</p>}
+
+          {loading === "feedback" && (
+            <div className="mt-6">
+              <LoadingMessage
+                messages={[
+                  "Reading your answer...",
+                  "Checking the STAR structure...",
+                  "Writing notes in the margin...",
+                  "Writing a stronger version...",
+                ]}
+              />
+            </div>
+          )}
+          {error && <p className="mt-4 text-sm text-pen">{error}</p>}
+
+          <div className="mt-8 flex flex-wrap gap-3.5">
             <button
-              onClick={handleFollowUp}
-              disabled={loading !== null}
-              className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand disabled:opacity-50"
+              onClick={handleFeedback}
+              disabled={!canSubmit}
+              className="min-h-[50px] rounded-[3px] bg-ink px-7 font-semibold text-white hover:bg-[#2a3d63] disabled:opacity-40"
             >
-              {loading === "followup" ? "Thinking..." : "Ask me a follow-up"}
+              {loading === "feedback" ? "Marking your answer..." : "Get feedback"}
             </button>
             <button
               onClick={handleNext}
               disabled={loading !== null}
-              className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
+              className="min-h-[50px] rounded-[3px] border-[1.5px] border-ink bg-white px-6 font-semibold text-ink hover:bg-rule/40 disabled:opacity-40"
+            >
+              {isLast ? "Skip and finish" : "Skip"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <FeedbackCard feedback={feedback} answer={answer} />
+
+          {error && <p className="mt-4 text-sm text-pen">{error}</p>}
+
+          <div className="mt-10 flex flex-wrap gap-3.5">
+            <button
+              onClick={handleFollowUp}
+              disabled={loading !== null}
+              className="min-h-[50px] rounded-[3px] border-[1.5px] border-ink bg-white px-6 font-semibold text-ink hover:bg-rule/40 disabled:opacity-40"
+            >
+              {loading === "followup" ? "Thinking of one..." : "Ask me a follow-up"}
+            </button>
+            <button
+              onClick={handleNext}
+              disabled={loading !== null}
+              className="min-h-[50px] rounded-[3px] bg-ink px-7 font-semibold text-white hover:bg-[#2a3d63] disabled:opacity-40"
             >
               {isLast ? "Finish" : "Next question"}
             </button>
           </div>
           {loading === "followup" && (
-            <LoadingMessage
-              messages={["Thinking of a follow-up...", "Digging a bit deeper..."]}
-            />
+            <div className="mt-5">
+              <LoadingMessage messages={["Thinking of a follow-up...", "Digging a bit deeper..."]} />
+            </div>
           )}
         </>
       )}

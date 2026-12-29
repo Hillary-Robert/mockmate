@@ -58,7 +58,7 @@ export default function History() {
               <h3 className="mb-1 text-sm font-semibold">Your answer</h3>
               <p className="whitespace-pre-wrap text-sm text-slate-700">{item.answer}</p>
             </div>
-            {item.feedback && <FeedbackCard feedback={item.feedback} />}
+            {item.feedback && <FeedbackCard feedback={item.feedback} answer={item.answer} />}
           </div>
         </details>
       ))}
