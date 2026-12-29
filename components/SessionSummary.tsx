@@ -1,5 +1,4 @@
 import type { Question, SessionResult } from "@/lib/types";
-import { scoreColor } from "./FeedbackCard";
 
 type Props = {
   questions: Question[];
@@ -40,82 +39,96 @@ export default function SessionSummary({
   }
 
   return (
-    <div className="space-y-6 rounded-2xl border border-slate-200 p-5 sm:p-6 motion-safe:animate-fade-in">
-      <div className="text-center">
-        <p className="mb-1 text-sm font-semibold text-slate-500">Session complete 🎉</p>
-        {average !== null ? (
-          <>
-            <p className={`text-5xl font-bold ${scoreColor(average)}`}>{average}/10</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Average across {results.length} answer{results.length === 1 ? "" : "s"}
-              {skipped.length > 0 && ` · ${skipped.length} skipped`}
-            </p>
-          </>
-        ) : (
-          <p className="text-lg text-slate-600">You skipped every question. Try answering a few next time!</p>
-        )}
-      </div>
+    <div className="pt-12">
+      <p className="mb-2 text-sm text-graphite">Round finished</p>
+      <h1 className="mb-10 font-serif text-[30px] leading-tight font-semibold tracking-tight sm:text-[38px]">
+        {average !== null ? "Here's how the round went." : "You skipped every question."}
+      </h1>
+
+      {average !== null && (
+        <section className="flex flex-wrap items-center gap-7 border-t-[1.5px] border-b border-ink border-b-rule py-10">
+          <div
+            aria-label={`Average score ${average} out of 10`}
+            className="flex size-[108px] shrink-0 -rotate-[5deg] items-baseline justify-center rounded-[50%_45%_52%_47%] border-[3px] border-pen pt-[18px] font-hand text-pen"
+          >
+            <span className="text-[56px] leading-none font-bold">{average}</span>
+            <span className="text-[24px] font-medium">/10</span>
+          </div>
+          <p className="m-0 font-serif text-[22px] leading-snug font-semibold">
+            Average across {results.length} answer{results.length === 1 ? "" : "s"}
+            {skipped.length > 0 && (
+              <span className="block font-sans text-[15px] font-normal text-graphite">
+                {skipped.length} skipped
+              </span>
+            )}
+          </p>
+        </section>
+      )}
 
       {(best || weakest) && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <section className="flex flex-wrap gap-12 border-b border-rule py-10">
           {best && (
-            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-              <p className="mb-1 text-xs font-semibold text-green-700">💪 BEST ANSWER · {best.feedback.score}/10</p>
-              <p className="text-sm">{best.question.text}</p>
+            <div className="min-w-0 flex-[1_1_300px]">
+              <h2 className="mb-2 font-semibold">Your strongest answer, {best.feedback.score}/10</h2>
+              <p className="m-0 font-serif text-lg leading-snug">{best.question.text}</p>
             </div>
           )}
           {weakest && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="mb-1 text-xs font-semibold text-amber-700">🎯 WORK ON THIS · {weakest.feedback.score}/10</p>
-              <p className="text-sm">{weakest.question.text}</p>
+            <div className="min-w-0 flex-[1_1_300px]">
+              <h2 className="mb-2 font-semibold text-pen">
+                Work on this one, {weakest.feedback.score}/10
+              </h2>
+              <p className="m-0 font-serif text-lg leading-snug">{weakest.question.text}</p>
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      <div>
-        <h3 className="mb-2 text-sm font-semibold">All questions</h3>
-        <ul className="divide-y divide-slate-100">
+      <section className="py-10">
+        <h2 className="mb-3 font-semibold">All questions</h2>
+        <ul className="m-0 list-none divide-y divide-rule border-y border-rule p-0">
           {results.map((r) => (
-            <li key={r.question.id} className="flex items-start justify-between gap-3 py-2 text-sm">
-              <span>
-                {r.question.category === "Follow-up" && <span className="text-brand">↳ </span>}
+            <li key={r.question.id} className="flex items-baseline justify-between gap-5 py-3.5">
+              <span className="font-serif text-[17px] leading-snug">
+                {r.question.category === "Follow-up" && (
+                  <span className="mr-1.5 font-sans text-sm text-graphite">Follow-up:</span>
+                )}
                 {r.question.text}
               </span>
-              <span className={`shrink-0 font-bold ${scoreColor(r.feedback.score)}`}>
-                {r.feedback.score}/10
+              <span className="shrink-0 font-hand text-[26px] leading-none font-bold text-pen">
+                {r.feedback.score}
               </span>
             </li>
           ))}
           {skipped.map((q) => (
-            <li key={q.id} className="flex items-start justify-between gap-3 py-2 text-sm text-slate-400">
-              <span>{q.text}</span>
-              <span className="shrink-0">Skipped</span>
+            <li key={q.id} className="flex items-baseline justify-between gap-5 py-3.5 text-graphite">
+              <span className="font-serif text-[17px] leading-snug">{q.text}</span>
+              <span className="shrink-0 text-sm">Skipped</span>
             </li>
           ))}
         </ul>
-      </div>
+      </section>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <div className="flex flex-wrap gap-3.5">
         {weakQuestions.length > 0 && (
           <button
             onClick={practiseWeak}
-            className="rounded-lg bg-brand px-4 py-2.5 font-semibold text-white transition-colors hover:bg-brand-hover"
+            className="min-h-[50px] rounded-[3px] bg-ink px-7 font-semibold text-white hover:bg-[#2a3d63]"
           >
-            Practise {weakQuestions.length} weak one{weakQuestions.length === 1 ? "" : "s"} again
+            Practise the {weakQuestions.length} weaker one{weakQuestions.length === 1 ? "" : "s"} again
           </button>
         )}
         <button
           onClick={onNewSession}
-          className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
+          className="min-h-[50px] rounded-[3px] border-[1.5px] border-ink bg-white px-6 font-semibold text-ink hover:bg-rule/40"
         >
-          New session
+          New round
         </button>
         <button
           onClick={onViewHistory}
-          className="rounded-lg border border-slate-200 px-4 py-2.5 font-semibold transition-colors hover:border-brand"
+          className="min-h-[50px] px-2 font-semibold text-ink underline underline-offset-4 hover:text-pen"
         >
-          View my answers
+          See all my answers
         </button>
       </div>
     </div>

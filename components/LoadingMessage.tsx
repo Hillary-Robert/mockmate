@@ -18,9 +18,12 @@ export default function LoadingMessage({ messages }: Props) {
   }, [messages.length]);
 
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-brand/5 px-4 py-3 text-sm text-slate-600">
-      <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-      <span key={i} className="animate-pulse">{messages[i]}</span>
-    </div>
+    <p role="status" className="m-0 flex items-center gap-3 text-[15px] text-graphite">
+      <span
+        aria-hidden="true"
+        className="size-3.5 shrink-0 rounded-full border-2 border-ink border-t-transparent motion-safe:animate-spin"
+      />
+      {messages[i]}
+    </p>
   );
 }
