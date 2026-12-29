@@ -1,17 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #4f46e5;
-  --color-brand-hover: #4338ca;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1c2b4a;       /* text and main buttons */
+  --color-body: #3a4659;      /* longer paragraphs */
+  --color-graphite: #5e6672;  /* secondary text */
+  --color-rule: #d6e1ee;      /* lines and borders */
+  --color-margin: #f0c9c7;    /* the notepad's margin line */
+  --color-pen: #c4302b;       /* feedback only */
 
-  --animate-fade-in: fade-in 0.35s ease-out both;
-  @keyframes fade-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
-  }
+
+  --color-brand: #1c2b4a;
+  --color-brand-hover: #2a3d63;
+
+  /* Fonts */
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-hand: var(--font-caveat), cursive;
 }
 
 body {
-  @apply bg-white text-slate-900 antialiased;
+  @apply bg-white font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Notepad paper: text sits on blue ruled lines 36px apart */
+@utility ruled {
+  line-height: 36px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 35px,
+    var(--color-rule) 35px,
+    var(--color-rule) 36px
+  );
+}
+
+@utility pen-underline {
+  text-decoration: underline wavy var(--color-pen);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
 }
