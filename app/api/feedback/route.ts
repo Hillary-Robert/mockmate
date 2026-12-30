@@ -46,6 +46,16 @@ function applyCaps(score: number, star: Feedback["star"], wordCount: number) {
   return { score, capReason: null };
 }
 
+// The AI sometimes returns "false" as text; only real true (or "true") counts
+const isTrue = (v: unknown) => v === true || v === "true";
+
+// Keep only real lists of text, max 3 items
+const toList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 3) : [];
+
+// Keep only real text
+const toText = (v: unknown): string => (typeof v === "string" ? v : "");
+
 export async function POST(req: Request) {
   let body: Partial<FeedbackRequest>;
 
@@ -80,7 +90,7 @@ ${answer}
         user: userPrompt,
         apiKey: userKey,
       });
-      return NextResponse.json({ followUp: data.followUp ?? "" });
+      return NextResponse.json({ followUp: toText(data.followUp) });
     }
 
     const data = await askGroq<Partial<Feedback>>({
@@ -91,10 +101,10 @@ ${answer}
     });
 
     const star: Feedback["star"] = {
-      situation: !!data.star?.situation,
-      task: !!data.star?.task,
-      action: !!data.star?.action,
-      result: !!data.star?.result,
+      situation: isTrue(data.star?.situation),
+      task: isTrue(data.star?.task),
+      action: isTrue(data.star?.action),
+      result: isTrue(data.star?.result),
     };
 
     const rawScore = Math.min(Math.max(Math.round(Number(data.score) || 1), 1), 10);
@@ -103,11 +113,11 @@ ${answer}
 
     const feedback: Feedback = {
       score,
-      summary: data.summary ?? "",
-      strengths: data.strengths ?? [],
-      improvements: data.improvements ?? [],
+      summary: toText(data.summary),
+      strengths: toList(data.strengths),
+      improvements: toList(data.improvements),
       star,
-      improvedAnswer: data.improvedAnswer ?? "",
+      improvedAnswer: toText(data.improvedAnswer),
       capReason,
     };
 
