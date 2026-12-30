@@ -15,6 +15,7 @@ type AskOptions = {
   user: string;
   apiKey?: string | null;
   json?: boolean;
+  temperature?: number;
 };
 
 export async function askGroq<T = unknown>({
@@ -22,6 +23,7 @@ export async function askGroq<T = unknown>({
   user,
   apiKey,
   json = true,
+  temperature = 0.7,
 }: AskOptions): Promise<T> {
   const key = apiKey || process.env.GROQ_API_KEY;
   if (!key) throw new GroqError("No Groq API key configured.", 500);
@@ -34,7 +36,7 @@ export async function askGroq<T = unknown>({
     },
     body: JSON.stringify({
       model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-      temperature: 0.7,
+      temperature,
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },

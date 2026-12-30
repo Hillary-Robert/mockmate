@@ -62,9 +62,16 @@ export default function FeedbackCard({ feedback, answer }: Props) {
           <span className="text-[62px] leading-none font-bold">{feedback.score}</span>
           <span className="text-[26px] font-medium">/10</span>
         </div>
-        <p className="m-0 min-w-0 max-w-[44ch] flex-[1_1_360px] font-serif text-[22px] leading-snug font-semibold">
-          {feedback.summary}
-        </p>
+                <div className="min-w-0 flex-[1_1_360px]">
+          <p className="m-0 mb-1.5 max-w-[44ch] font-serif text-[22px] leading-snug font-semibold">
+            {feedback.summary}
+          </p>
+          {feedback.capReason && (
+            <p className="m-0 text-[15px] text-graphite">
+              Capped at {feedback.score} because {feedback.capReason}.
+            </p>
+          )}
+        </div>
       </section>
 
       {/* STAR check */}

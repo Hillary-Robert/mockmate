@@ -40,6 +40,7 @@ export type Feedback = {
     result: boolean;
   };
   improvedAnswer: string;
+  capReason: string | null;
 };
 
 export type FollowUp = {
